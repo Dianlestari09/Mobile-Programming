@@ -1,12 +1,15 @@
-// profile_page.dart (SUDAH DIMODIFIKASI)
-
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:ibadahtracker_app/pages/history_page.dart';
+import 'package:ibadahtracker_app/pages/statistics_page.dart';
 import 'package:image_picker/image_picker.dart';
-import 'login_page.dart';
+import '../services/auth_service.dart';
+import 'package:ibadahtracker_app/pages/login_page.dart';
+
 
 class ProfilePage extends StatefulWidget {
   final String userName;
+  final int userId;
   final Map<String, Map<String, dynamic>> prayerStatus;
   final int fastingDays;
   final Function(int) updateFastingDays;
@@ -15,6 +18,7 @@ class ProfilePage extends StatefulWidget {
   const ProfilePage({
     super.key,
     required this.userName,
+    required this.userId,
     required this.prayerStatus,
     required this.fastingDays,
     required this.updateFastingDays,
@@ -50,7 +54,11 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  void _logout() {
+  void _logout() async {
+    await AuthService.clearUserSession();
+
+    if (!mounted) return;
+
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => const LoginPage()),
@@ -163,7 +171,55 @@ class _ProfilePageState extends State<ProfilePage> {
 
             const SizedBox(height: 24),
 
-            // Rekap Catatan Sholat
+            // Menu Buttons: Statistics & History
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              StatisticsPage(userId: widget.userId),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.bar_chart),
+                    label: const Text('Statistik'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              HistoryPage(userId: widget.userId),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.history),
+                    label: const Text('Riwayat'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // Prayer Notes Card
             _buildPrayerNotesCard(),
 
             const SizedBox(height: 16),
